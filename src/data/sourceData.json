@@ -1,0 +1,72 @@
+{
+  "period": {
+    "startMonth": 6,
+    "endMonth": 8,
+    "year": 2026
+  },
+  "appealFlow": [
+    {
+      "month": 6,
+      "year": 2026,
+      "warmContactsPerDay": 92,
+      "hotRequestsPerDay": 9
+    },
+    {
+      "month": 7,
+      "year": 2026,
+      "warmContactsPerDay": 127,
+      "hotRequestsPerDay": 14
+    },
+    {
+      "month": 8,
+      "year": 2026,
+      "warmContactsPerDay": 176,
+      "hotRequestsPerDay": 18
+    }
+  ],
+  "launchMetrics": {
+    "averageNewContactsPerDay": 420,
+    "maximumPeakContactsPerDay": 690,
+    "peakHotRequestsPerDay": 86,
+    "warmContactsPerHotRequest": 9.8
+  },
+  "flowDistribution": {
+    "eveningSharePercent": 64,
+    "eveningWindowStart": "18:30",
+    "eveningWindowEnd": "22:30",
+    "departmentDaysPerWeek": 7,
+    "peakLoadDurationDays": 2
+  },
+  "currentTeam": {
+    "managersOnContractorStaff": 12,
+    "averageManagersPerShift": 9.2,
+    "callAttemptsPerManagerPerDay": 96,
+    "messagesPerManagerPerDay": 118,
+    "phoneActivityMinutesPerDay": 128,
+    "recordedActivityHoursPerManagerPerDay": 6.2
+  },
+  "processingSpeed": {
+    "medianFirstCallMinutes": 520,
+    "replyWithin15MinutesPercent": 6,
+    "replyWithin3BusinessHoursPercent": 34,
+    "automationFirstReplyPercent": 65
+  },
+  "funnel": {
+    "perHundredWarmContacts": {
+      "startedDialogue": 64,
+      "placedOrderOrPaid": 18,
+      "fullyPaidWithin14Days": 7
+    },
+    "perHundredHotRequests": {
+      "startedDialogue": 82,
+      "placedOrderOrPaid": 61,
+      "fullyPaidWithin14Days": 43
+    }
+  },
+  "staffingAssumptions": {
+    "usefulWorkHoursRequiredPerDay": 48,
+    "usefulHoursPerManagerShift": 7,
+    "departmentDaysPerWeek": 7,
+    "shiftsPerEmployeePerWeek": 6
+  }
+}
