@@ -141,6 +141,33 @@
   gap: var(--space-4);
 }
 
+.recommendation-toggle {
+  justify-self: start;
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent);
+  color: var(--color-card);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.recommendation-toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.recommendation-decision {
+  border-left: 3px solid var(--color-accent);
+}
+
+.recommendation-grounds {
+  border-left: 3px solid var(--color-accent);
+}
+
+.recommendation-limits {
+  border-left: 3px solid var(--color-accent-2);
+}
+
 @media (max-width: 768px) {
   .finance-inputs {
     grid-template-columns: minmax(0, 1fr);

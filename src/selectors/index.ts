@@ -18,3 +18,5 @@ export type {
   FinanceModelView,
   FinanceView,
 } from './financeView'
+export { buildRecommendationView } from './recommendationView'
+export type { RecommendationView } from './recommendationView'
