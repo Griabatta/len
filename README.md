@@ -1,6 +1,6 @@
-# Vite App
+# SupportPlan
 
-React + TypeScript + Vite development environment.
+Editorial analytics page for management decisions. Stage 1 is the design shell: layout, shared components, and section structure. Calculations and charts come later.
 
 ## Prerequisites
 
@@ -43,11 +43,13 @@ npm run lint
 
 ## Project layout
 
-- `src/App.tsx` — application shell
+- `src/App.tsx` — page composition
 - `src/main.tsx` — React entry point
-- `src/components/` — UI components
+- `src/components/layout/` — Header, Section, SectionHeader
+- `src/components/ui/` — Card, KpiCard, InfoCard, Panel, Divider
+- `src/components/sections/` — the seven page sections
 - `src/pages/` — page-level views
-- `src/data/` — static or local data modules
+- `src/data/` — section metadata and placeholders
 - `src/types/` — shared TypeScript types
 - `src/calculations/` — pure calculation helpers
-- `src/styles/` — global styles and CSS reset
+- `src/styles/` — tokens, reset, global, layout, and component styles
