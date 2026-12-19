@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { FinanceInputs } from '../data/financeDefaults'
+import type { FunnelKind } from '../selectors/controlsView'
 import type { FinanceEvaluation } from '../selectors/financeView'
 import type {
   ParsedStaffingInputs,
@@ -13,6 +14,12 @@ export interface StaffingCalculatorContextValue {
   financeInputs: FinanceInputs
   financeEvaluation: FinanceEvaluation
   setFinanceInput: (field: keyof FinanceInputs, value: string) => void
+  periodMonth: number
+  setPeriodMonth: (month: number) => void
+  funnelKind: FunnelKind
+  setFunnelKind: (kind: FunnelKind) => void
+  managersOnShift: number
+  setManagersOnShift: (value: number) => void
 }
 
 export const StaffingCalculatorContext =

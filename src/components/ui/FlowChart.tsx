@@ -2,9 +2,10 @@ import type { ChartPoint } from '../../selectors/pageModel'
 
 interface FlowChartProps {
   points: ChartPoint[]
+  selectedLabel?: string
 }
 
-export function FlowChart({ points }: FlowChartProps) {
+export function FlowChart({ points, selectedLabel }: FlowChartProps) {
   const width = 640
   const height = 280
   const padding = { top: 16, right: 12, bottom: 36, left: 36 }
@@ -30,8 +31,10 @@ export function FlowChart({ points }: FlowChartProps) {
           const hotX = groupX + groupWidth / 2 + 4
           const baseline = padding.top + plotHeight
 
+          const selected = selectedLabel === point.label
+
           return (
-            <g key={point.label}>
+            <g key={point.label} opacity={selected || !selectedLabel ? 1 : 0.35}>
               <rect
                 className="flow-chart__bar flow-chart__bar--warm"
                 x={warmX}

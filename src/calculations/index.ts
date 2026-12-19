@@ -69,6 +69,14 @@ export type {
 } from './staffingCalculator'
 
 export {
+  COVERAGE_MINIMUM_MANAGERS,
+  MAX_MANAGERS_ON_SHIFT,
+  MIN_MANAGERS_ON_SHIFT,
+  calculateShiftCoverage,
+} from './shiftCoverage'
+export type { ShiftCoverage, ShiftCoverageStatus } from './shiftCoverage'
+
+export {
   calculateEmployeeCost,
   calculateModelCost,
   compareWithOutsourcing,

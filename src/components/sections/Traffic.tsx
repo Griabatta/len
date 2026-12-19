@@ -1,14 +1,31 @@
 import { getSection } from '../../data/sections'
 import { pageModel } from '../../selectors'
+import {
+  buildFunnelView,
+  buildPeriodView,
+  type FunnelKind,
+} from '../../selectors/controlsView'
+import { monthName } from '../../selectors/format'
+import { useStaffingCalculator } from '../../state/staffingCalculatorStore'
 import { Section } from '../layout/Section'
 import { FlowChart } from '../ui/FlowChart'
+import { FunnelChart } from '../ui/FunnelChart'
 import { InfoCard } from '../ui/InfoCard'
 import { Panel } from '../ui/Panel'
+import { SegmentedControl } from '../ui/SegmentedControl'
 
 const section = getSection('traffic')
 
+const FUNNEL_OPTIONS: { value: FunnelKind; label: string }[] = [
+  { value: 'warm', label: 'Тёплые контакты' },
+  { value: 'hot', label: 'Горячие заявки' },
+]
+
 export function Traffic() {
   const { traffic } = pageModel
+  const { periodMonth, funnelKind, setFunnelKind } = useStaffingCalculator()
+  const period = buildPeriodView(periodMonth)
+  const funnel = buildFunnelView(funnelKind)
 
   return (
     <Section
@@ -19,8 +36,27 @@ export function Traffic() {
         </InfoCard>
       }
     >
-      <Panel title="Динамика обращений" meta="июнь, июль, август">
-        <FlowChart points={traffic.chart} />
+      <Panel title="Выбранный период" meta={period.label}>
+        <div className="stack">
+          <div className="field-row">
+            <p className="field-row__label">Тёплые контакты в день</p>
+            <p className="field-row__value">{period.warmContacts}</p>
+          </div>
+          <div className="field-row">
+            <p className="field-row__label">Горячие заявки в день</p>
+            <p className="field-row__value">{period.hotRequests}</p>
+          </div>
+          <div className="field-row">
+            <p className="field-row__label">Доля горячих заявок</p>
+            <p className="field-row__value">{period.hotShare}</p>
+          </div>
+        </div>
+      </Panel>
+      <Panel title="Динамика обращений" meta={period.label}>
+        <FlowChart
+          points={traffic.chart}
+          selectedLabel={monthName(periodMonth)}
+        />
       </Panel>
       <InfoCard title="Разные условия наблюдения">
         {traffic.observationNote}
@@ -79,6 +115,41 @@ export function Traffic() {
           </div>
         </Panel>
       </div>
+      <Panel title="Воронка обращений" meta={funnel.title}>
+        <div className="stack-lg">
+          <SegmentedControl
+            label="Тип воронки"
+            value={funnelKind}
+            options={FUNNEL_OPTIONS}
+            onChange={setFunnelKind}
+          />
+          <FunnelChart stages={funnel.stages} />
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Этап</th>
+                  <th>Количество</th>
+                  <th>Конверсия от базы</th>
+                  <th>Конверсия от предыдущего</th>
+                  <th>Потери</th>
+                </tr>
+              </thead>
+              <tbody>
+                {funnel.stages.map((stage) => (
+                  <tr key={stage.id}>
+                    <td>{stage.label}</td>
+                    <td>{stage.count}</td>
+                    <td>{stage.conversionFromBase}</td>
+                    <td>{stage.conversionFromPrevious}</td>
+                    <td>{stage.loss}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </Panel>
       <div className="split">
         <Panel title="Распределение потока">
           <div className="stack">

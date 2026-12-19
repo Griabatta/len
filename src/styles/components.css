@@ -141,6 +141,73 @@
   gap: var(--space-4);
 }
 
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segmented__button {
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.segmented__button--active {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-card);
+}
+
+.segmented__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.shift-slider {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.funnel-chart {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.funnel-chart__row {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.funnel-chart__label {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.funnel-chart__track {
+  height: 0.75rem;
+  background-color: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.funnel-chart__bar {
+  height: 100%;
+  background-color: var(--color-accent);
+}
+
+.funnel-chart__value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  text-align: right;
+}
+
 .recommendation-toggle {
   justify-self: start;
   border: var(--border-width) solid var(--color-accent);
@@ -185,5 +252,13 @@
   .panel,
   .info-card {
     padding: var(--space-4);
+  }
+
+  .funnel-chart__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .funnel-chart__track {
+    grid-column: 1 / -1;
   }
 }

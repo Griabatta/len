@@ -1,5 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { MAX_MANAGERS_ON_SHIFT, MIN_MANAGERS_ON_SHIFT } from '../calculations'
 import { emptyFinanceInputs, type FinanceInputs } from '../data/financeDefaults'
+import { sourceData } from '../data'
+import type { FunnelKind } from '../selectors/controlsView'
 import { evaluateFinanceInputs } from '../selectors/financeView'
 import {
   defaultStaffingInputs,
@@ -11,6 +14,18 @@ import {
   type StaffingCalculatorContextValue,
 } from './staffingCalculatorStore'
 
+function isPeriodMonth(month: number): boolean {
+  return sourceData.appealFlow.some((item) => item.month === month)
+}
+
+function clampManagersOnShift(value: number): number {
+  if (!Number.isFinite(value)) return MIN_MANAGERS_ON_SHIFT
+  return Math.min(
+    MAX_MANAGERS_ON_SHIFT,
+    Math.max(MIN_MANAGERS_ON_SHIFT, Math.round(value)),
+  )
+}
+
 export function StaffingCalculatorProvider({
   children,
 }: {
@@ -19,6 +34,9 @@ export function StaffingCalculatorProvider({
   const [inputs, setInputs] = useState<ParsedStaffingInputs>(defaultStaffingInputs)
   const [financeInputs, setFinanceInputs] =
     useState<FinanceInputs>(emptyFinanceInputs)
+  const [periodMonth, setPeriodMonthState] = useState(sourceData.period.startMonth)
+  const [funnelKind, setFunnelKind] = useState<FunnelKind>('warm')
+  const [managersOnShift, setManagersOnShiftState] = useState(7)
   const evaluation = useMemo(() => evaluateStaffingInputs(inputs), [inputs])
   const financeEvaluation = useMemo(
     () => evaluateFinanceInputs(financeInputs, evaluation),
@@ -37,8 +55,28 @@ export function StaffingCalculatorProvider({
       setFinanceInput: (field, nextValue) => {
         setFinanceInputs((current) => ({ ...current, [field]: nextValue }))
       },
+      periodMonth,
+      setPeriodMonth: (month) => {
+        if (isPeriodMonth(month)) {
+          setPeriodMonthState(month)
+        }
+      },
+      funnelKind,
+      setFunnelKind,
+      managersOnShift,
+      setManagersOnShift: (nextValue) => {
+        setManagersOnShiftState(clampManagersOnShift(nextValue))
+      },
     }),
-    [inputs, evaluation, financeInputs, financeEvaluation],
+    [
+      inputs,
+      evaluation,
+      financeInputs,
+      financeEvaluation,
+      periodMonth,
+      funnelKind,
+      managersOnShift,
+    ],
   )
 
   return (

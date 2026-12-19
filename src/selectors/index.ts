@@ -18,5 +18,16 @@ export type {
   FinanceModelView,
   FinanceView,
 } from './financeView'
+export {
+  buildFunnelView,
+  buildPeriodView,
+  buildShiftCoverageView,
+} from './controlsView'
+export type {
+  FunnelKind,
+  FunnelView,
+  PeriodView,
+  ShiftCoverageView,
+} from './controlsView'
 export { buildRecommendationView } from './recommendationView'
 export type { RecommendationView } from './recommendationView'
