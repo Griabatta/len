@@ -135,6 +135,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.finance-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .finance-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
   .staffing-results {
     grid-template-columns: minmax(0, 1fr);

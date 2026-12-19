@@ -67,3 +67,16 @@ export type {
   StaffingCalculatorInput,
   StaffingCalculatorResult,
 } from './staffingCalculator'
+
+export {
+  calculateEmployeeCost,
+  calculateModelCost,
+  compareWithOutsourcing,
+  fitsMonthlyBudget,
+} from './finance'
+export type {
+  EmployeeCostBreakdown,
+  EmployeeCostInput,
+  ModelCost,
+  OutsourcingComparison,
+} from './finance'

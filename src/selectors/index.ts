@@ -12,3 +12,9 @@ export type {
   StaffingCalculatorView,
   StaffingEvaluation,
 } from './staffingView'
+export { evaluateFinanceInputs } from './financeView'
+export type {
+  FinanceEvaluation,
+  FinanceModelView,
+  FinanceView,
+} from './financeView'

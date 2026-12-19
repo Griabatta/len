@@ -25,6 +25,20 @@ export function formatPercent(value: number): string {
   return `${formatNumber(value, 1)}%`
 }
 
+export function formatMoney(value: number): string {
+  return `${new Intl.NumberFormat('ru-RU', {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value)} ₽`
+}
+
+export function formatSignedMoney(value: number): string {
+  const formatted = formatMoney(Math.abs(value))
+  if (value > 0) return `+${formatted}`
+  if (value < 0) return `−${formatted}`
+  return formatted
+}
+
 export function formatSignedNumber(value: number): string {
   const formatted = formatNumber(Math.abs(value), 1)
   if (value > 0) return `+${formatted}`

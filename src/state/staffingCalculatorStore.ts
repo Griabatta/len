@@ -1,4 +1,6 @@
 import { createContext, useContext } from 'react'
+import type { FinanceInputs } from '../data/financeDefaults'
+import type { FinanceEvaluation } from '../selectors/financeView'
 import type {
   ParsedStaffingInputs,
   StaffingEvaluation,
@@ -8,6 +10,9 @@ export interface StaffingCalculatorContextValue {
   inputs: ParsedStaffingInputs
   evaluation: StaffingEvaluation
   setInput: (field: keyof ParsedStaffingInputs, value: string) => void
+  financeInputs: FinanceInputs
+  financeEvaluation: FinanceEvaluation
+  setFinanceInput: (field: keyof FinanceInputs, value: string) => void
 }
 
 export const StaffingCalculatorContext =

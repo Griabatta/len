@@ -1,4 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { emptyFinanceInputs, type FinanceInputs } from '../data/financeDefaults'
+import { evaluateFinanceInputs } from '../selectors/financeView'
 import {
   defaultStaffingInputs,
   evaluateStaffingInputs,
@@ -15,7 +17,13 @@ export function StaffingCalculatorProvider({
   children: ReactNode
 }) {
   const [inputs, setInputs] = useState<ParsedStaffingInputs>(defaultStaffingInputs)
+  const [financeInputs, setFinanceInputs] =
+    useState<FinanceInputs>(emptyFinanceInputs)
   const evaluation = useMemo(() => evaluateStaffingInputs(inputs), [inputs])
+  const financeEvaluation = useMemo(
+    () => evaluateFinanceInputs(financeInputs, evaluation),
+    [financeInputs, evaluation],
+  )
 
   const value = useMemo<StaffingCalculatorContextValue>(
     () => ({
@@ -24,8 +32,13 @@ export function StaffingCalculatorProvider({
       setInput: (field, nextValue) => {
         setInputs((current) => ({ ...current, [field]: nextValue }))
       },
+      financeInputs,
+      financeEvaluation,
+      setFinanceInput: (field, nextValue) => {
+        setFinanceInputs((current) => ({ ...current, [field]: nextValue }))
+      },
     }),
-    [inputs, evaluation],
+    [inputs, evaluation, financeInputs, financeEvaluation],
   )
 
   return (
