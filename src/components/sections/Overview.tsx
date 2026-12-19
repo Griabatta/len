@@ -14,9 +14,8 @@ export function Overview() {
       section={section}
       info={
         <InfoCard title="О разделе">
-          Сводка собрана из исходных данных запуска и скорости обработки. Средний
-          поток, пик и медиана первого звонка показаны без дополнительных
-          допущений.
+          Сводка собрана из исходных данных запуска и скорости обработки.{' '}
+          {overview.observationNote}
         </InfoCard>
       }
     >
@@ -34,7 +33,7 @@ export function Overview() {
         <KpiCard
           label="Пик горячих заявок"
           value={overview.peakHotRequests}
-          note="заявок в день"
+          note={overview.peakHotRequestsNote}
         />
         <KpiCard
           label="Медиана первого звонка"

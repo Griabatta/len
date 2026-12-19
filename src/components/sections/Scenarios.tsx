@@ -14,8 +14,7 @@ export function Scenarios() {
       section={section}
       info={
         <InfoCard title="Сравнение">
-          Для своей команды показана рассчитанная численность. Скорость ответа и
-          качество сервиса для собственных моделей не заданы исходными данными.
+          {scenarios.comparisonNote}
         </InfoCard>
       }
     >
@@ -23,7 +22,7 @@ export function Scenarios() {
         <Card title="Текущий аутсорсинг">
           <div className="stack">
             <div className="field-row">
-              <p className="field-row__label">Численность</p>
+              <p className="field-row__label">Фактический штат подрядчика</p>
               <p className="field-row__value">{scenarios.outsourcingHeadcount}</p>
             </div>
             <div className="field-row">
@@ -59,8 +58,12 @@ export function Scenarios() {
         <Card title="Своя команда 5/2">
           <div className="stack">
             <div className="field-row">
-              <p className="field-row__label">Численность</p>
+              <p className="field-row__label">Расчётная потребность своей команды</p>
               <p className="field-row__value">{scenarios.fiveTwoHeadcount}</p>
+            </div>
+            <div className="field-row">
+              <p className="field-row__label">Сотрудников для ежедневного покрытия</p>
+              <p className="field-row__value">{scenarios.employeesPerDay}</p>
             </div>
             <div className="field-row">
               <p className="field-row__label">Скорость ответа</p>
@@ -79,8 +82,12 @@ export function Scenarios() {
         <Card title="Своя команда 6/1">
           <div className="stack">
             <div className="field-row">
-              <p className="field-row__label">Численность</p>
+              <p className="field-row__label">Расчётная потребность своей команды</p>
               <p className="field-row__value">{scenarios.sixOneHeadcount}</p>
+            </div>
+            <div className="field-row">
+              <p className="field-row__label">Сотрудников для ежедневного покрытия</p>
+              <p className="field-row__value">{scenarios.employeesPerDay}</p>
             </div>
             <div className="field-row">
               <p className="field-row__label">Скорость ответа</p>

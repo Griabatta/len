@@ -19,9 +19,12 @@ export function Traffic() {
         </InfoCard>
       }
     >
-      <Panel title="Динамика обращений" meta="в день">
+      <Panel title="Динамика обращений" meta="июнь, июль, август">
         <FlowChart points={traffic.chart} />
       </Panel>
+      <InfoCard title="Разные условия наблюдения">
+        {traffic.observationNote}
+      </InfoCard>
       <div className="split">
         <Panel title="Тёплые контакты">
           <div className="table-wrap">
@@ -49,7 +52,7 @@ export function Traffic() {
             </table>
           </div>
         </Panel>
-        <Panel title="Горячие заявки">
+        <Panel title="Горячие заявки" meta="июнь–август">
           <div className="table-wrap">
             <table className="data-table">
               <thead>

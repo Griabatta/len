@@ -47,6 +47,8 @@ export interface PageModel {
     averageFlow: string
     maximumFlow: string
     peakHotRequests: string
+    peakHotRequestsNote: string
+    observationNote: string
     medianFirstCall: string
   }
   traffic: {
@@ -55,6 +57,7 @@ export interface PageModel {
     hotChanges: ChangeRow[]
     eveningShare: string
     eveningWindow: string
+    observationNote: string
     peakLoadDuration: string
     departmentDays: string
     averageDayPeakContacts: string
@@ -84,6 +87,8 @@ export interface PageModel {
     outsourcingHeadcount: string
     fiveTwoHeadcount: string
     sixOneHeadcount: string
+    employeesPerDay: string
+    comparisonNote: string
     outsourcingSpeed: {
       medianFirstCall: string
       replyWithin15Minutes: string
@@ -158,6 +163,8 @@ export function buildPageModel(): PageModel {
       averageFlow: formatNumber(sourceData.launchMetrics.averageNewContactsPerDay),
       maximumFlow: formatNumber(sourceData.launchMetrics.maximumPeakContactsPerDay),
       peakHotRequests: formatNumber(sourceData.launchMetrics.peakHotRequestsPerDay),
+      peakHotRequestsNote: 'максимум в день в период запуска',
+      observationNote: `${formatNumber(sourceData.launchMetrics.peakHotRequestsPerDay)} горячих заявок — максимум в день во время запуска. Это другое условие наблюдения, чем ${sourceData.appealFlow.map((month) => formatNumber(month.hotRequestsPerDay)).join(', ')} горячих заявок в день за ${sourceData.appealFlow.map((month) => monthName(month.month).toLowerCase()).join(', ')}.`,
       medianFirstCall: formatDurationMinutes(
         sourceData.processingSpeed.medianFirstCallMinutes,
       ),
@@ -172,6 +179,7 @@ export function buildPageModel(): PageModel {
       hotChanges: changeRows(flow.hotRequestDynamics),
       eveningShare: formatPercent(sourceData.flowDistribution.eveningSharePercent),
       eveningWindow: `${sourceData.flowDistribution.eveningWindowStart}–${sourceData.flowDistribution.eveningWindowEnd}`,
+      observationNote: `Горячие заявки ${sourceData.appealFlow.map((month) => `${formatNumber(month.hotRequestsPerDay)} за ${monthName(month.month).toLowerCase()}`).join(', ')} относятся к периоду июнь–август. Показатель ${formatNumber(sourceData.launchMetrics.peakHotRequestsPerDay)} — максимум горячих заявок в день во время запуска. Эти ряды описывают разные условия наблюдения.`,
       peakLoadDuration: formatNumber(sourceData.flowDistribution.peakLoadDurationDays),
       departmentDays: formatNumber(sourceData.flowDistribution.departmentDaysPerWeek),
       averageDayPeakContacts: formatNumber(workload.averageDay.contactsInPeakWindow),
@@ -210,6 +218,8 @@ export function buildPageModel(): PageModel {
       ),
       fiveTwoHeadcount: formatNumber(staffing.fiveTwo.requiredHeadcount),
       sixOneHeadcount: formatNumber(staffing.sixOne.requiredHeadcount),
+      employeesPerDay: formatNumber(staffing.employeesNeededPerDay),
+      comparisonNote: `${formatNumber(sourceData.currentTeam.managersOnContractorStaff)} — фактический штат подрядчика. ${formatNumber(staffing.fiveTwo.requiredHeadcount)} и ${formatNumber(staffing.sixOne.requiredHeadcount)} — расчётная потребность своей команды на графиках 5/2 и 6/1. ${formatNumber(staffing.employeesNeededPerDay)} — число сотрудников, нужных для ежедневного покрытия. Скорость ответа и качество сервиса для собственных моделей не заданы исходными данными.`,
       outsourcingSpeed: {
         medianFirstCall: formatDurationMinutes(
           sourceData.processingSpeed.medianFirstCallMinutes,
