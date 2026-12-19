@@ -184,6 +184,8 @@
 .field-row__value {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .table-wrap {
@@ -213,7 +215,63 @@
 }
 
 .data-table td {
+  color: var(--color-text);
+}
+
+.flow-chart {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.flow-chart__svg {
+  width: 100%;
+  height: auto;
+}
+
+.flow-chart__bar--warm {
+  fill: var(--color-accent);
+}
+
+.flow-chart__bar--hot {
+  fill: var(--color-accent-2);
+}
+
+.flow-chart__value,
+.flow-chart__label {
+  fill: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  padding: 0;
+  list-style: none;
   color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.flow-chart__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.flow-chart__swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.flow-chart__swatch--warm {
+  background-color: var(--color-accent);
+}
+
+.flow-chart__swatch--hot {
+  background-color: var(--color-accent-2);
 }
 
 @media (max-width: 1024px) {
@@ -280,10 +338,14 @@
     gap: var(--space-1);
   }
 
+  .field-row__value {
+    text-align: left;
+  }
+
   .data-table th,
   .data-table td {
     padding: var(--space-2);
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
   }
 
   .chart-area {

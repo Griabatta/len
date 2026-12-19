@@ -1,5 +1,5 @@
 import { SECTIONS } from '../../data/sections'
-import { PLACEHOLDER } from '../../data/placeholders'
+import { pageModel } from '../../selectors'
 
 export function Header() {
   return (
@@ -13,7 +13,8 @@ export function Header() {
             </p>
           </div>
           <p className="site-header__period">
-            Период анализа: <strong className="tabular">{PLACEHOLDER.dash}</strong>
+            Период анализа:{' '}
+            <strong className="tabular">{pageModel.periodLabel}</strong>
           </p>
         </div>
         <nav className="section-nav" aria-label="Разделы">

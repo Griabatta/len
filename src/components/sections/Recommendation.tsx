@@ -1,5 +1,5 @@
-import { PLACEHOLDER } from '../../data/placeholders'
 import { getSection } from '../../data/sections'
+import { pageModel } from '../../selectors'
 import { Section } from '../layout/Section'
 import { Card } from '../ui/Card'
 import { Divider } from '../ui/Divider'
@@ -9,26 +9,28 @@ import { Panel } from '../ui/Panel'
 const section = getSection('recommendation')
 
 export function Recommendation() {
+  const { recommendation } = pageModel
+
   return (
     <Section
       section={section}
       info={
-        <InfoCard title="Решение">
-          Итоговая рекомендация будет сформулирована после расчёта показателей и
-          сравнения моделей.
+        <InfoCard title="Ограничение решения">
+          {recommendation.limitation}
         </InfoCard>
       }
     >
-      <Panel title="Управленческое решение" meta={PLACEHOLDER.pending}>
+      <Panel title="Управленческое решение">
         <div className="stack-lg">
-          <p className="placeholder">{PLACEHOLDER.empty}</p>
+          <p>{recommendation.baseNeed}</p>
+          <p>{recommendation.scenarioNeed}</p>
           <Divider />
           <div className="split">
             <Card title="Основание">
-              <p className="placeholder">{PLACEHOLDER.pending}</p>
+              <p>{recommendation.baseNeed}</p>
             </Card>
-            <Card title="Ограничения">
-              <p className="placeholder">{PLACEHOLDER.dash}</p>
+            <Card title="Следующий шаг">
+              <p>{recommendation.nextStep}</p>
             </Card>
           </div>
         </div>
