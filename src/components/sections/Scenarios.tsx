@@ -1,5 +1,6 @@
 import { getSection } from '../../data/sections'
 import { pageModel } from '../../selectors'
+import { useStaffingCalculator } from '../../state/staffingCalculatorStore'
 import { Section } from '../layout/Section'
 import { Card } from '../ui/Card'
 import { InfoCard } from '../ui/InfoCard'
@@ -8,13 +9,23 @@ const section = getSection('scenarios')
 
 export function Scenarios() {
   const { scenarios } = pageModel
+  const { evaluation } = useStaffingCalculator()
+  const live = evaluation.ok ? evaluation.view : null
+  const fiveTwoHeadcount = live?.fiveTwo.baseHeadcount ?? 'Нет расчёта'
+  const sixOneHeadcount = live?.sixOne.baseHeadcount ?? 'Нет расчёта'
+  const employeesPerDay = live?.dailyCoverage ?? 'Нет расчёта'
+  const comparisonNote = live
+    ? live.comparisonNote
+    : evaluation.ok
+      ? scenarios.comparisonNote
+      : evaluation.error
 
   return (
     <Section
       section={section}
       info={
         <InfoCard title="Сравнение">
-          {scenarios.comparisonNote}
+          {comparisonNote}
         </InfoCard>
       }
     >
@@ -59,11 +70,11 @@ export function Scenarios() {
           <div className="stack">
             <div className="field-row">
               <p className="field-row__label">Расчётная потребность своей команды</p>
-              <p className="field-row__value">{scenarios.fiveTwoHeadcount}</p>
+              <p className="field-row__value">{fiveTwoHeadcount}</p>
             </div>
             <div className="field-row">
               <p className="field-row__label">Сотрудников для ежедневного покрытия</p>
-              <p className="field-row__value">{scenarios.employeesPerDay}</p>
+              <p className="field-row__value">{employeesPerDay}</p>
             </div>
             <div className="field-row">
               <p className="field-row__label">Скорость ответа</p>
@@ -83,11 +94,11 @@ export function Scenarios() {
           <div className="stack">
             <div className="field-row">
               <p className="field-row__label">Расчётная потребность своей команды</p>
-              <p className="field-row__value">{scenarios.sixOneHeadcount}</p>
+              <p className="field-row__value">{sixOneHeadcount}</p>
             </div>
             <div className="field-row">
               <p className="field-row__label">Сотрудников для ежедневного покрытия</p>
-              <p className="field-row__value">{scenarios.employeesPerDay}</p>
+              <p className="field-row__value">{employeesPerDay}</p>
             </div>
             <div className="field-row">
               <p className="field-row__label">Скорость ответа</p>

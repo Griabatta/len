@@ -1,5 +1,6 @@
 import { getSection } from '../../data/sections'
 import { pageModel } from '../../selectors'
+import { useStaffingCalculator } from '../../state/staffingCalculatorStore'
 import { Section } from '../layout/Section'
 import { Card } from '../ui/Card'
 import { Divider } from '../ui/Divider'
@@ -10,6 +11,13 @@ const section = getSection('recommendation')
 
 export function Recommendation() {
   const { recommendation } = pageModel
+  const { evaluation } = useStaffingCalculator()
+  const baseNeed = evaluation.ok
+    ? evaluation.view.baseNeed
+    : evaluation.error
+  const scenarioNeed = evaluation.ok
+    ? evaluation.view.scenarioNeed
+    : 'Годовая численность пересчитывается после исправления параметров.'
 
   return (
     <Section
@@ -22,12 +30,12 @@ export function Recommendation() {
     >
       <Panel title="Управленческое решение">
         <div className="stack-lg">
-          <p>{recommendation.baseNeed}</p>
-          <p>{recommendation.scenarioNeed}</p>
+          <p>{baseNeed}</p>
+          <p>{scenarioNeed}</p>
           <Divider />
           <div className="split">
             <Card title="Основание">
-              <p>{recommendation.baseNeed}</p>
+              <p>{baseNeed}</p>
             </Card>
             <Card title="Следующий шаг">
               <p>{recommendation.nextStep}</p>

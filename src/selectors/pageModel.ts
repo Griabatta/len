@@ -1,10 +1,9 @@
 import {
-  calculateAnnualHeadcount,
   calculateFlowDynamics,
   calculateLaunchWorkload,
-  calculateStaffingPlan,
-  scheduleWorkingDays,
+  evaluateStaffingCalculator,
 } from '../calculations'
+import { staffingCalculatorDefaults } from '../data/staffingCalculatorDefaults'
 import { sourceData } from '../data'
 import {
   formatDurationMinutes,
@@ -16,7 +15,6 @@ import {
   monthName,
 } from './format'
 
-export const SICK_DAY_SCENARIOS = [7, 10, 14] as const
 export const COST_UNAVAILABLE =
   'Не рассчитана — нет исходных финансовых данных'
 export const NO_DATA = 'Нет данных'
@@ -118,40 +116,26 @@ function changeRows(
   }))
 }
 
-function annualRange(values: number[]): string {
-  const min = Math.min(...values)
-  const max = Math.max(...values)
-  return min === max ? formatNumber(min) : `${formatNumber(min)}–${formatNumber(max)}`
-}
-
 export function buildPageModel(): PageModel {
   const flow = calculateFlowDynamics(sourceData.appealFlow)
   const workload = calculateLaunchWorkload(
     sourceData.launchMetrics,
     sourceData.flowDistribution,
   )
-  const staffing = calculateStaffingPlan(sourceData.staffingAssumptions)
-  const annualRows = SICK_DAY_SCENARIOS.map((sickDays) => ({
-    sickDays: formatNumber(sickDays),
-    fiveTwo: formatNumber(
-      calculateAnnualHeadcount(scheduleWorkingDays('5/2'), sickDays)
-        .requiredHeadcount,
-    ),
-    sixOne: formatNumber(
-      calculateAnnualHeadcount(scheduleWorkingDays('6/1'), sickDays)
-        .requiredHeadcount,
-    ),
-  }))
-  const fiveTwoAnnual = SICK_DAY_SCENARIOS.map(
-    (sickDays) =>
-      calculateAnnualHeadcount(scheduleWorkingDays('5/2'), sickDays)
-        .requiredHeadcount,
-  )
-  const sixOneAnnual = SICK_DAY_SCENARIOS.map(
-    (sickDays) =>
-      calculateAnnualHeadcount(scheduleWorkingDays('6/1'), sickDays)
-        .requiredHeadcount,
-  )
+  const staffing = evaluateStaffingCalculator({
+    usefulHoursPerDay: staffingCalculatorDefaults.usefulHoursPerDay,
+    usefulHoursPerShift: staffingCalculatorDefaults.usefulHoursPerShift,
+    sickCalendarDaysPerYear: staffingCalculatorDefaults.sickCalendarDaysPerYear,
+    departmentDaysPerWeek: staffingCalculatorDefaults.departmentDaysPerWeek,
+    shiftsPerEmployeePerWeek: staffingCalculatorDefaults.shiftsPerEmployeePerWeek,
+  })
+  const annualRows = [
+    {
+      sickDays: formatNumber(staffing.sickCalendarDaysPerYear),
+      fiveTwo: formatNumber(staffing.fiveTwo.annualHeadcount),
+      sixOne: formatNumber(staffing.sixOne.annualHeadcount),
+    },
+  ]
 
   return {
     periodLabel: formatPeriodLabel(
@@ -200,26 +184,22 @@ export function buildPageModel(): PageModel {
       ),
     },
     staffing: {
-      usefulHoursPerDay: formatNumber(
-        sourceData.staffingAssumptions.usefulWorkHoursRequiredPerDay,
-      ),
-      usefulHoursPerEmployee: formatNumber(
-        sourceData.staffingAssumptions.usefulHoursPerManagerShift,
-      ),
-      employeesPerDay: formatNumber(staffing.employeesNeededPerDay),
-      shiftsPerWeek: formatNumber(staffing.shiftsNeededPerWeek),
-      fiveTwoHeadcount: formatNumber(staffing.fiveTwo.requiredHeadcount),
-      sixOneHeadcount: formatNumber(staffing.sixOne.requiredHeadcount),
+      usefulHoursPerDay: formatNumber(staffing.usefulHoursPerDay),
+      usefulHoursPerEmployee: formatNumber(staffing.usefulHoursPerShift),
+      employeesPerDay: formatNumber(staffing.dailyCoverage),
+      shiftsPerWeek: formatNumber(staffing.weeklyShifts),
+      fiveTwoHeadcount: formatNumber(staffing.fiveTwo.baseHeadcount),
+      sixOneHeadcount: formatNumber(staffing.sixOne.baseHeadcount),
       annualRows,
     },
     scenarios: {
       outsourcingHeadcount: formatNumber(
         sourceData.currentTeam.managersOnContractorStaff,
       ),
-      fiveTwoHeadcount: formatNumber(staffing.fiveTwo.requiredHeadcount),
-      sixOneHeadcount: formatNumber(staffing.sixOne.requiredHeadcount),
-      employeesPerDay: formatNumber(staffing.employeesNeededPerDay),
-      comparisonNote: `${formatNumber(sourceData.currentTeam.managersOnContractorStaff)} — фактический штат подрядчика. ${formatNumber(staffing.fiveTwo.requiredHeadcount)} и ${formatNumber(staffing.sixOne.requiredHeadcount)} — расчётная потребность своей команды на графиках 5/2 и 6/1. ${formatNumber(staffing.employeesNeededPerDay)} — число сотрудников, нужных для ежедневного покрытия. Скорость ответа и качество сервиса для собственных моделей не заданы исходными данными.`,
+      fiveTwoHeadcount: formatNumber(staffing.fiveTwo.baseHeadcount),
+      sixOneHeadcount: formatNumber(staffing.sixOne.baseHeadcount),
+      employeesPerDay: formatNumber(staffing.dailyCoverage),
+      comparisonNote: `${formatNumber(sourceData.currentTeam.managersOnContractorStaff)} — фактический штат подрядчика. ${formatNumber(staffing.fiveTwo.baseHeadcount)} и ${formatNumber(staffing.sixOne.baseHeadcount)} — расчётная потребность своей команды на графиках 5/2 и 6/1. ${formatNumber(staffing.dailyCoverage)} — число сотрудников, нужных для ежедневного покрытия. Скорость ответа и качество сервиса для собственных моделей не заданы исходными данными.`,
       outsourcingSpeed: {
         medianFirstCall: formatDurationMinutes(
           sourceData.processingSpeed.medianFirstCallMinutes,
@@ -238,8 +218,8 @@ export function buildPageModel(): PageModel {
       cost: COST_UNAVAILABLE,
     },
     recommendation: {
-      baseNeed: `Базовая потребность: ${formatNumber(staffing.fiveTwo.requiredHeadcount)} человек на графике 5/2 или ${formatNumber(staffing.sixOne.requiredHeadcount)} человек на графике 6/1.`,
-      scenarioNeed: `С учётом отпуска и больничных сценариев: ${annualRange(fiveTwoAnnual)} человек на 5/2 и ${annualRange(sixOneAnnual)} человек на 6/1.`,
+      baseNeed: `Базовая потребность: ${formatNumber(staffing.fiveTwo.baseHeadcount)} человек на графике 5/2 или ${formatNumber(staffing.sixOne.baseHeadcount)} человек на графике 6/1.`,
+      scenarioNeed: `С учётом отпуска ${formatNumber(staffing.vacationCalendarDays)} дней и ${formatNumber(staffing.sickCalendarDaysPerYear)} больничных дней: ${formatNumber(staffing.fiveTwo.annualHeadcount)} человек на 5/2 и ${formatNumber(staffing.sixOne.annualHeadcount)} человек на 6/1.`,
       limitation:
         'Итоговое решение невозможно без финансовых данных и прогноза качества сервиса.',
       nextStep:

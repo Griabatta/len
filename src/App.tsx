@@ -6,10 +6,11 @@ import { Recommendation } from './components/sections/Recommendation'
 import { Scenarios } from './components/sections/Scenarios'
 import { Staffing } from './components/sections/Staffing'
 import { Traffic } from './components/sections/Traffic'
+import { StaffingCalculatorProvider } from './state/StaffingCalculatorContext'
 
 function App() {
   return (
-    <>
+    <StaffingCalculatorProvider>
       <Header />
       <main className="page">
         <Overview />
@@ -20,7 +21,7 @@ function App() {
         <Finance />
         <Recommendation />
       </main>
-    </>
+    </StaffingCalculatorProvider>
   )
 }
 

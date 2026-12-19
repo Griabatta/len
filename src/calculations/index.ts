@@ -60,3 +60,10 @@ export type {
   StaffingPlan,
   WorkSchedule,
 } from './staffing'
+
+export { evaluateStaffingCalculator } from './staffingCalculator'
+export type {
+  ScheduleStaffingResult,
+  StaffingCalculatorInput,
+  StaffingCalculatorResult,
+} from './staffingCalculator'
