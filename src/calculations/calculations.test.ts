@@ -100,7 +100,7 @@ describe('zeros and division by zero', () => {
         managersOnContractorStaff: 0,
       }),
     ).toThrow(/greater than zero/)
-    expect(() => requiredHeadcount(336, 0)).toThrow(/greater than zero/)
+    expect(() => requiredHeadcount(49, 0)).toThrow(/greater than zero/)
   })
 })
 
@@ -116,43 +116,61 @@ describe('invalid negatives', () => {
       ),
     ).toThrow(/must not be negative/)
     expect(() => calculateAnnualHeadcount(6, -1)).toThrow(/must not be negative/)
-    expect(() => requiredHeadcount(-336, 42)).toThrow(/must not be negative/)
+    expect(() => requiredHeadcount(-49, 6)).toThrow(/must not be negative/)
+    expect(() => calculateRequiredHeadcount('5/2', -48)).toThrow(/must not be negative/)
+    expect(() => calculateAnnualHeadcount(0, 7)).toThrow(/greater than zero/)
+    expect(() => calculateAnnualHeadcount(8, 7)).toThrow(/must not exceed 7/)
   })
 })
 
 describe('headcount rounding', () => {
-  it('rounds required headcount up with ceil', () => {
-    expect(requiredHeadcount(336, 35)).toBe(10)
-    expect(requiredHeadcount(336, 42)).toBe(8)
-    expect(requiredHeadcount(336, 40)).toBe(9)
-    expect(calculateRequiredHeadcount('5/2').requiredHeadcount).toBe(10)
-    expect(calculateRequiredHeadcount('6/1').requiredHeadcount).toBe(8)
+  it('covers daily shifts before weekly headcount', () => {
+    const fiveTwo = calculateRequiredHeadcount('5/2')
+    const sixOne = calculateRequiredHeadcount('6/1')
+
+    expect(fiveTwo.employeesNeededPerDay).toBe(Math.ceil(48 / 7))
+    expect(fiveTwo.shiftsNeededPerWeek).toBe(7 * 7)
+    expect(requiredHeadcount(49, 5)).toBe(10)
+    expect(requiredHeadcount(49, 6)).toBe(9)
+    expect(fiveTwo.requiredHeadcount).toBe(10)
+    expect(sixOne.requiredHeadcount).toBe(9)
   })
 
   it('uses staffing assumptions from source data', () => {
     const plan = calculateStaffingPlan(sourceData.staffingAssumptions)
-    expect(plan.weeklyHoursNeeded).toBe(48 * 7)
-    expect(plan.fiveTwo.employeeUsefulHoursPerWeek).toBe(35)
-    expect(plan.sixOne.employeeUsefulHoursPerWeek).toBe(42)
+    expect(plan.employeesNeededPerDay).toBe(7)
+    expect(plan.shiftsNeededPerWeek).toBe(49)
+    expect(plan.fiveTwo.shiftsPerEmployeePerWeek).toBe(5)
+    expect(plan.sixOne.shiftsPerEmployeePerWeek).toBe(6)
   })
 })
 
 describe('annual headcount and sick days', () => {
-  it('changes annual headcount when sick-day counts change', () => {
-    const none = calculateAnnualHeadcount(6, 0)
-    const ten = calculateAnnualHeadcount(6, 10)
-    const forty = calculateAnnualHeadcount(6, 40)
+  it('matches the control results for sick-day counts', () => {
+    expect(calculateAnnualHeadcount(5, 7).requiredHeadcount).toBe(11)
+    expect(calculateAnnualHeadcount(6, 7).requiredHeadcount).toBe(10)
+    expect(calculateAnnualHeadcount(5, 10).requiredHeadcount).toBe(11)
+    expect(calculateAnnualHeadcount(6, 10).requiredHeadcount).toBe(10)
+    expect(calculateAnnualHeadcount(5, 14).requiredHeadcount).toBe(12)
+    expect(calculateAnnualHeadcount(6, 14).requiredHeadcount).toBe(10)
+  })
 
-    expect(none.requiredHeadcount).toBe(Math.ceil((48 * 365) / (6 * (365 - 28 - 0))))
-    expect(ten.requiredHeadcount).toBe(Math.ceil((48 * 365) / (6 * (365 - 28 - 10))))
-    expect(forty.requiredHeadcount).toBe(Math.ceil((48 * 365) / (6 * (365 - 28 - 40))))
-    expect(forty.requiredHeadcount).toBeGreaterThan(none.requiredHeadcount)
-    expect(calculateAnnualHeadcount(5, 0).requiredHeadcount).toBe(
-      Math.ceil((48 * 365) / (5 * (365 - 28 - 0))),
+  it('uses the annual formula without rounding intermediate values', () => {
+    const annual = (days: number, sick: number) =>
+      Math.ceil((7 * 365) / ((days * (365 - 28 - sick)) / 7))
+
+    expect(calculateAnnualHeadcount(5, 0).requiredHeadcount).toBe(annual(5, 0))
+    expect(calculateAnnualHeadcount(6, 0).requiredHeadcount).toBe(annual(6, 0))
+    expect(calculateAnnualHeadcount(6, 40).requiredHeadcount).toBe(annual(6, 40))
+    expect(calculateAnnualHeadcount(6, 40).requiredHeadcount).toBeGreaterThan(
+      calculateAnnualHeadcount(6, 0).requiredHeadcount,
     )
   })
 
-  it('rejects sick-day counts that exhaust the annual formula', () => {
+  it('accepts the last valid sick-day boundary and rejects the next value', () => {
+    expect(calculateAnnualHeadcount(6, 336).requiredHeadcount).toBe(
+      Math.ceil((7 * 365) / ((6 * (365 - 28 - 336)) / 7)),
+    )
     expect(() => calculateAnnualHeadcount(6, 337)).toThrow(/greater than zero/)
   })
 })
